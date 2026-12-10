@@ -1,0 +1,22 @@
+{
+  "name": "amendtrail-ts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript port of amendtrail: same contract, same fixtures, same report bytes.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@relate/relate": "1.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
