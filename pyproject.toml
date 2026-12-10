@@ -1,0 +1,27 @@
+[project]
+name = "amendtrail"
+version = "0.1.0"
+description = "Find the bookings whose current decision relied on a claim a correction withdraws."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+relate = ["relate-db==1.2.0"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8", "ty>=0.0.1a1"]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.13"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

@@ -1,0 +1,21 @@
+{
+  "description": "A known correction whose withdrawn claim no current decision relied on: reviews is empty. The same document and a decision relying on a different claim do not count.",
+  "graph": {
+    "revisions": [{"id": "map-v1", "document_id": "site-map", "source_ref": "map-v1.txt"},
+                  {"id": "map-v2", "document_id": "site-map", "source_ref": "map-v2.txt"}],
+    "passages": [{"id": "P-map1-L4", "revision": "map-v1", "first_line": 4, "last_line": 4, "quote": "Parking is free on Saturdays."},
+                 {"id": "P-map1-L5", "revision": "map-v1", "first_line": 5, "last_line": 5, "quote": "The cloakroom is on level 1."},
+                 {"id": "P-map2-L4", "revision": "map-v2", "first_line": 4, "last_line": 4, "quote": "Parking is charged every day."}],
+    "claims": [{"id": "K-parking-free", "statement": "Parking is free on Saturdays."},
+               {"id": "K-cloakroom", "statement": "The cloakroom is on level 1."}],
+    "corrections": [{"id": "C-parking", "summary": "Saturday parking is no longer free.", "notice": "P-map2-L4"}],
+    "decisions": [{"id": "D-coat", "booking": "B-gala", "outcome": "Guests drop coats on level 1."}],
+    "bookings": [{"id": "B-gala", "title": "Winter gala", "current_decision": "D-coat"}],
+    "withdrawals": [{"correction": "C-parking", "claim": "K-parking-free"}],
+    "reliances": [{"decision": "D-coat", "claim": "K-cloakroom"}],
+    "citations": [{"claim": "K-parking-free", "passage": "P-map1-L4"},
+                  {"claim": "K-cloakroom", "passage": "P-map1-L5"}]
+  },
+  "correction_id": "C-parking",
+  "expect": "report"
+}

@@ -1,0 +1,6 @@
+{
+  "description": "A correction id the store does not have raises UnknownCorrection.",
+  "graph": "venue.json",
+  "correction_id": "C404",
+  "expect": "unknown_correction"
+}

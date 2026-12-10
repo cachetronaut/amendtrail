@@ -1,0 +1,29 @@
+{
+  "description": "One correction withdraws two claims; one decision relied on both. Duplicate withdrawal, reliance and citation rows collapse by id, and bookings, reasons and passages come back sorted by id regardless of insertion order.",
+  "graph": {
+    "revisions": [{"id": "av-v1", "document_id": "av-sheet", "source_ref": "av-v1.txt"},
+                  {"id": "av-v2", "document_id": "av-sheet", "source_ref": "av-v2.txt"}],
+    "passages": [{"id": "P-av1-L7", "revision": "av-v1", "first_line": 7, "last_line": 7, "quote": "Room 2 has a hearing loop."},
+                 {"id": "P-av1-L8", "revision": "av-v1", "first_line": 8, "last_line": 9, "quote": "Live captions are provided\nfor every session."},
+                 {"id": "P-av2-L7", "revision": "av-v2", "first_line": 7, "last_line": 8, "quote": "Room 2's hearing loop is out of service,\nand captioning is cancelled."}],
+    "claims": [{"id": "K-loop", "statement": "Room 2 has a hearing loop."},
+               {"id": "K-captions", "statement": "Live captions are provided for every session."}],
+    "corrections": [{"id": "C-av", "summary": "Hearing loop and captions unavailable.", "notice": "P-av2-L7"}],
+    "decisions": [{"id": "D-z", "booking": "B-z", "outcome": "Deaf attendees seated in Room 2."},
+                  {"id": "D-a", "booking": "B-a", "outcome": "Relied on captions only."}],
+    "bookings": [{"id": "B-z", "title": "Keynote", "current_decision": "D-z"},
+                 {"id": "B-a", "title": "Lightning talks", "current_decision": "D-a"}],
+    "withdrawals": [{"correction": "C-av", "claim": "K-loop"},
+                    {"correction": "C-av", "claim": "K-captions"},
+                    {"correction": "C-av", "claim": "K-loop"}],
+    "reliances": [{"decision": "D-z", "claim": "K-loop"},
+                  {"decision": "D-z", "claim": "K-captions"},
+                  {"decision": "D-z", "claim": "K-loop"},
+                  {"decision": "D-a", "claim": "K-captions"}],
+    "citations": [{"claim": "K-loop", "passage": "P-av1-L7"},
+                  {"claim": "K-captions", "passage": "P-av1-L8"},
+                  {"claim": "K-captions", "passage": "P-av1-L8"}]
+  },
+  "correction_id": "C-av",
+  "expect": "report"
+}

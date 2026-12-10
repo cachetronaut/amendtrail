@@ -1,0 +1,81 @@
+{
+  "correction": {
+    "id": "C1",
+    "summary": "East entrance closed during the workshops; it is no longer a step-free route.",
+    "notice": {
+      "id": "P-v2-L2",
+      "revision": {
+        "id": "notice-v2",
+        "document_id": "venue-notice",
+        "source_ref": "notice-v2.txt"
+      },
+      "first_line": 2,
+      "last_line": 2,
+      "quote": "The east entrance will be closed during the workshops."
+    }
+  },
+  "reviews": [
+    {
+      "booking": {
+        "id": "B1",
+        "title": "Accessible design workshop (Tue)"
+      },
+      "decision": {
+        "id": "D1",
+        "outcome": "Wheelchair users meet the host at the east entrance."
+      },
+      "reasons": [
+        {
+          "claim": {
+            "id": "K-east-step-free",
+            "statement": "The east entrance has step-free access."
+          },
+          "passages": [
+            {
+              "id": "P-v1-L2",
+              "revision": {
+                "id": "notice-v1",
+                "document_id": "venue-notice",
+                "source_ref": "notice-v1.txt"
+              },
+              "first_line": 2,
+              "last_line": 2,
+              "quote": "The east entrance has step-free access."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "booking": {
+        "id": "B2",
+        "title": "Screen-reader lab (Wed)"
+      },
+      "decision": {
+        "id": "D2",
+        "outcome": "Step-free arrival via the east entrance; no ramp needed."
+      },
+      "reasons": [
+        {
+          "claim": {
+            "id": "K-east-step-free",
+            "statement": "The east entrance has step-free access."
+          },
+          "passages": [
+            {
+              "id": "P-v1-L2",
+              "revision": {
+                "id": "notice-v1",
+                "document_id": "venue-notice",
+                "source_ref": "notice-v1.txt"
+              },
+              "first_line": 2,
+              "last_line": 2,
+              "quote": "The east entrance has step-free access."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

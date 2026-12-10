@@ -1,0 +1,16 @@
+{
+  "description": "A matched reliance whose claim has no CITES passage keeps its reason with passages = [].",
+  "graph": {
+    "revisions": [{"id": "memo-v2", "document_id": "catering-memo", "source_ref": "memo-v2.txt"}],
+    "passages": [{"id": "P-memo2-L1", "revision": "memo-v2", "first_line": 1, "last_line": 1, "quote": "The kitchen can no longer guarantee nut-free food."}],
+    "claims": [{"id": "K-nut-free", "statement": "Catering is nut-free."}],
+    "corrections": [{"id": "C-nuts", "summary": "Nut-free catering withdrawn.", "notice": "P-memo2-L1"}],
+    "decisions": [{"id": "D-lunch", "booking": "B-lunch", "outcome": "No separate allergy menu ordered."}],
+    "bookings": [{"id": "B-lunch", "title": "Speakers' lunch", "current_decision": "D-lunch"}],
+    "withdrawals": [{"correction": "C-nuts", "claim": "K-nut-free"}],
+    "reliances": [{"decision": "D-lunch", "claim": "K-nut-free"}],
+    "citations": []
+  },
+  "correction_id": "C-nuts",
+  "expect": "report"
+}

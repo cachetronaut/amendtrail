@@ -1,0 +1,18 @@
+{
+  "correction": {
+    "id": "C-parking",
+    "summary": "Saturday parking is no longer free.",
+    "notice": {
+      "id": "P-map2-L4",
+      "revision": {
+        "id": "map-v2",
+        "document_id": "site-map",
+        "source_ref": "map-v2.txt"
+      },
+      "first_line": 4,
+      "last_line": 4,
+      "quote": "Parking is charged every day."
+    }
+  },
+  "reviews": []
+}

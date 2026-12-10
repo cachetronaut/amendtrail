@@ -1,0 +1,49 @@
+{
+  "revisions": [
+    {"id": "notice-v1", "document_id": "venue-notice", "source_ref": "notice-v1.txt"},
+    {"id": "notice-v2", "document_id": "venue-notice", "source_ref": "notice-v2.txt"}
+  ],
+  "passages": [
+    {"id": "P-v1-L2", "revision": "notice-v1", "first_line": 2, "last_line": 2,
+     "quote": "The east entrance has step-free access."},
+    {"id": "P-v1-L3", "revision": "notice-v1", "first_line": 3, "last_line": 3,
+     "quote": "The west entrance has step-free access via the ramp on Mill Street."},
+    {"id": "P-v2-L2", "revision": "notice-v2", "first_line": 2, "last_line": 2,
+     "quote": "The east entrance will be closed during the workshops."}
+  ],
+  "claims": [
+    {"id": "K-east-step-free", "statement": "The east entrance has step-free access."},
+    {"id": "K-west-step-free", "statement": "The west entrance has step-free access."}
+  ],
+  "corrections": [
+    {"id": "C1", "summary": "East entrance closed during the workshops; it is no longer a step-free route.",
+     "notice": "P-v2-L2"}
+  ],
+  "decisions": [
+    {"id": "D1", "booking": "B1", "outcome": "Wheelchair users meet the host at the east entrance."},
+    {"id": "D2", "booking": "B2", "outcome": "Step-free arrival via the east entrance; no ramp needed."},
+    {"id": "D3", "booking": "B3", "outcome": "Step-free arrival via the west entrance ramp."},
+    {"id": "D4-old", "booking": "B4", "outcome": "Step-free arrival via the east entrance."},
+    {"id": "D4-current", "booking": "B4", "outcome": "Moved to the west entrance ramp after a site visit."}
+  ],
+  "bookings": [
+    {"id": "B1", "title": "Accessible design workshop (Tue)", "current_decision": "D1"},
+    {"id": "B2", "title": "Screen-reader lab (Wed)", "current_decision": "D2"},
+    {"id": "B3", "title": "Sign language meetup (Wed)", "current_decision": "D3"},
+    {"id": "B4", "title": "Mobility tech panel (Thu)", "current_decision": "D4-current"}
+  ],
+  "withdrawals": [
+    {"correction": "C1", "claim": "K-east-step-free"}
+  ],
+  "reliances": [
+    {"decision": "D1", "claim": "K-east-step-free"},
+    {"decision": "D2", "claim": "K-east-step-free"},
+    {"decision": "D3", "claim": "K-west-step-free"},
+    {"decision": "D4-old", "claim": "K-east-step-free"},
+    {"decision": "D4-current", "claim": "K-west-step-free"}
+  ],
+  "citations": [
+    {"claim": "K-east-step-free", "passage": "P-v1-L2"},
+    {"claim": "K-west-step-free", "passage": "P-v1-L3"}
+  ]
+}

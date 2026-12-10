@@ -1,0 +1,22 @@
+{
+  "description": "Only the CURRENT decision counts: B-old's superseded decision relied on the withdrawn claim but its current one does not (excluded); B-new's current decision relies on it (included).",
+  "graph": {
+    "revisions": [{"id": "rules-v1", "document_id": "house-rules", "source_ref": "rules-v1.txt"},
+                  {"id": "rules-v2", "document_id": "house-rules", "source_ref": "rules-v2.txt"}],
+    "passages": [{"id": "P-r1-L3", "revision": "rules-v1", "first_line": 3, "last_line": 3, "quote": "Service dogs may use the garden lift."},
+                 {"id": "P-r2-L3", "revision": "rules-v2", "first_line": 3, "last_line": 3, "quote": "The garden lift is removed."}],
+    "claims": [{"id": "K-lift", "statement": "Service dogs may use the garden lift."}],
+    "corrections": [{"id": "C-lift", "summary": "Garden lift removed.", "notice": "P-r2-L3"}],
+    "decisions": [{"id": "D-old-1", "booking": "B-old", "outcome": "Guide-dog users take the garden lift."},
+                  {"id": "D-old-2", "booking": "B-old", "outcome": "Guide-dog users take the main stairs with an escort."},
+                  {"id": "D-new-1", "booking": "B-new", "outcome": "Guide-dog users take the garden lift."}],
+    "bookings": [{"id": "B-old", "title": "Garden reception", "current_decision": "D-old-2"},
+                 {"id": "B-new", "title": "Rooftop tour", "current_decision": "D-new-1"}],
+    "withdrawals": [{"correction": "C-lift", "claim": "K-lift"}],
+    "reliances": [{"decision": "D-old-1", "claim": "K-lift"},
+                  {"decision": "D-new-1", "claim": "K-lift"}],
+    "citations": [{"claim": "K-lift", "passage": "P-r1-L3"}]
+  },
+  "correction_id": "C-lift",
+  "expect": "report"
+}

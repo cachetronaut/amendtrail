@@ -1,0 +1,50 @@
+{
+  "correction": {
+    "id": "C-lift",
+    "summary": "Garden lift removed.",
+    "notice": {
+      "id": "P-r2-L3",
+      "revision": {
+        "id": "rules-v2",
+        "document_id": "house-rules",
+        "source_ref": "rules-v2.txt"
+      },
+      "first_line": 3,
+      "last_line": 3,
+      "quote": "The garden lift is removed."
+    }
+  },
+  "reviews": [
+    {
+      "booking": {
+        "id": "B-new",
+        "title": "Rooftop tour"
+      },
+      "decision": {
+        "id": "D-new-1",
+        "outcome": "Guide-dog users take the garden lift."
+      },
+      "reasons": [
+        {
+          "claim": {
+            "id": "K-lift",
+            "statement": "Service dogs may use the garden lift."
+          },
+          "passages": [
+            {
+              "id": "P-r1-L3",
+              "revision": {
+                "id": "rules-v1",
+                "document_id": "house-rules",
+                "source_ref": "rules-v1.txt"
+              },
+              "first_line": 3,
+              "last_line": 3,
+              "quote": "Service dogs may use the garden lift."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

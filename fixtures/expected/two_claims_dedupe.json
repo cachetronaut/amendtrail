@@ -1,0 +1,100 @@
+{
+  "correction": {
+    "id": "C-av",
+    "summary": "Hearing loop and captions unavailable.",
+    "notice": {
+      "id": "P-av2-L7",
+      "revision": {
+        "id": "av-v2",
+        "document_id": "av-sheet",
+        "source_ref": "av-v2.txt"
+      },
+      "first_line": 7,
+      "last_line": 8,
+      "quote": "Room 2's hearing loop is out of service,\nand captioning is cancelled."
+    }
+  },
+  "reviews": [
+    {
+      "booking": {
+        "id": "B-a",
+        "title": "Lightning talks"
+      },
+      "decision": {
+        "id": "D-a",
+        "outcome": "Relied on captions only."
+      },
+      "reasons": [
+        {
+          "claim": {
+            "id": "K-captions",
+            "statement": "Live captions are provided for every session."
+          },
+          "passages": [
+            {
+              "id": "P-av1-L8",
+              "revision": {
+                "id": "av-v1",
+                "document_id": "av-sheet",
+                "source_ref": "av-v1.txt"
+              },
+              "first_line": 8,
+              "last_line": 9,
+              "quote": "Live captions are provided\nfor every session."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "booking": {
+        "id": "B-z",
+        "title": "Keynote"
+      },
+      "decision": {
+        "id": "D-z",
+        "outcome": "Deaf attendees seated in Room 2."
+      },
+      "reasons": [
+        {
+          "claim": {
+            "id": "K-captions",
+            "statement": "Live captions are provided for every session."
+          },
+          "passages": [
+            {
+              "id": "P-av1-L8",
+              "revision": {
+                "id": "av-v1",
+                "document_id": "av-sheet",
+                "source_ref": "av-v1.txt"
+              },
+              "first_line": 8,
+              "last_line": 9,
+              "quote": "Live captions are provided\nfor every session."
+            }
+          ]
+        },
+        {
+          "claim": {
+            "id": "K-loop",
+            "statement": "Room 2 has a hearing loop."
+          },
+          "passages": [
+            {
+              "id": "P-av1-L7",
+              "revision": {
+                "id": "av-v1",
+                "document_id": "av-sheet",
+                "source_ref": "av-v1.txt"
+              },
+              "first_line": 7,
+              "last_line": 7,
+              "quote": "Room 2 has a hearing loop."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

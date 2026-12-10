@@ -1,0 +1,6 @@
+{
+  "description": "Demo scenario: C1 withdraws the east claim. Exactly B1 and B2 need review; B3 (west control) and B4 (old decision relied on east, current relies on west) do not.",
+  "graph": "venue.json",
+  "correction_id": "C1",
+  "expect": "report"
+}
