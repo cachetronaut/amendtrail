@@ -31,7 +31,11 @@ class FakeStore implements ImpactStore {
   private readonly reliances: Reliance[];
   private readonly cites: Citation[];
   private readonly failOn: string | undefined;
-  constructor(opts: { reliances?: Reliance[]; citations?: Citation[]; failOn?: string } = {}) {
+  private readonly claims: Claim[];
+  constructor(
+    opts: { claims?: Claim[]; reliances?: Reliance[]; citations?: Citation[]; failOn?: string } = {},
+  ) {
+    this.claims = opts.claims ?? [K];
     this.reliances = opts.reliances ?? [];
     this.cites = opts.citations ?? [];
     this.failOn = opts.failOn;
@@ -44,7 +48,7 @@ class FakeStore implements ImpactStore {
     this.log.push("open");
     const reader: ImpactReader = {
       correction: async (id) => (this.read("correction"), id === "C" ? CORRECTION : null),
-      withdrawnClaims: async () => (this.read("withdrawnClaims"), [K]),
+      withdrawnClaims: async () => (this.read("withdrawnClaims"), this.claims),
       currentReliances: async () => (this.read("currentReliances"), this.reliances),
       citations: async () => (this.read("citations"), this.cites),
     };
@@ -95,6 +99,34 @@ test("rows for claims that were not withdrawn are ignored", async () => {
   const report = await traceCorrection(store, "C");
   assert.deepEqual(report.reviews.map((r) => r.booking.id), ["B"]);
   assert.deepEqual(report.reviews[0]!.reasons[0]!.passages, []);
+});
+
+test("repeated withdrawal, reliance and citation rows collapse by id", async () => {
+  const K2: Claim = { id: "K2", statement: "second" };
+  const p = (id: string) => ({ ...NOTICE, id });
+  const store = new FakeStore({
+    claims: [K2, K, K2, K],
+    reliances: [rel("B", "D", "K2"), rel("B", "D", "K"), rel("B", "D", "K2"), rel("A", "DA", "K")],
+    citations: [
+      { claim_id: "K", passage: p("P2") },
+      { claim_id: "K", passage: p("P1") },
+      { claim_id: "K", passage: p("P2") },
+      { claim_id: "K2", passage: p("P3") },
+      { claim_id: "K2", passage: p("P3") },
+    ],
+  });
+  const report = await traceCorrection(store, "C");
+  assert.deepEqual(
+    report.reviews.map((r) => [
+      r.booking.id,
+      r.decision.id,
+      r.reasons.map((x) => [x.claim.id, x.passages.map((q) => q.id)]),
+    ]),
+    [
+      ["A", "DA", [["K", ["P1", "P2"]]]],
+      ["B", "D", [["K", ["P1", "P2"]], ["K2", ["P3"]]]],
+    ],
+  );
 });
 
 test("the core imports no database module", () => {

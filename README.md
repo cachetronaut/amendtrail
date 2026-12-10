@@ -1,5 +1,12 @@
 # amendtrail
 
+**The running demo reads a real Relate graph.** `python -m amendtrail.demo`
+opens the shipped single-file database `fixtures/venue.rl` read-only and follows
+its native Cypher relationships: a booking's **current decision** → the
+**claim it relied on** → **withdrawn by** the correction → the **passage it cites**
+→ that passage's **revision**. Nothing is precomputed, and you can run every
+step yourself with the Relate CLI.
+
 When a source document is corrected, which decisions have to be looked at again?
 `amendtrail` answers that with one operation:
 
@@ -14,11 +21,17 @@ counts: a booking that only mentions the same document, the same entrance, or an
 unrelated claim is not flagged, and neither is a booking whose *old* decision
 relied on the claim but whose current decision does not.
 
-The demo answers from a real graph: it opens the shipped Relate file
-`fixtures/venue.rl` read-only and follows its native relationships, current
-decision → relied-on claim → withdrawn by the correction → cited passage → revision.
-SQLite is a second adapter that runs the same shared test cases and must
-produce byte-identical reports.
+SQLite is the second adapter. It does not power the demo. It runs the same
+shared test cases and must produce byte-identical reports, which shows the rule
+lives in the core rather than in one database's queries.
+
+**Suggested judge path (2 minutes):**
+
+1. Run the demo (below): B1 and B2 are flagged, each with the quoted line `notice-v1.txt:2`.
+2. Run `queries/decisions.cypher` against `fixtures/venue.rl`. B4's **past**
+   decision `D4-old` relied on the east claim, but its **current** decision
+   `D4-current` relies on west, which is why B4 is not flagged.
+3. Run `queries/impact.cypher` to see the demo's answer as one Cypher path.
 
 Built for the *Relate by Neo4j* hackathon.
 
@@ -81,6 +94,14 @@ Inspect the same paths yourself with the Relate CLI:
 the [Relate CLI](https://github.com/relatedb/relate#install) and query it
 directly. `--read-only` guarantees nothing is written.
 
+The standalone Relate CLI sends anonymous usage metrics by default. The
+embedded Python and Node libraries do not. To opt out:
+
+```bash
+relate telemetry off      # persists the opt-out; check with: relate telemetry status
+# or per shell: export DO_NOT_TRACK=1   (or RELATE_TELEMETRY=0)
+```
+
 `queries/impact.cypher` is the whole traversal as one Cypher statement:
 
 ```text
@@ -121,6 +142,21 @@ $ relate query -d fixtures/venue.rl --read-only --mode table < queries/decisions
 
 These are native Relate nodes and relationships, not JSON blobs, so every step
 the library takes is a Cypher path you can run yourself.
+
+### Invariants for hand-edited `.rl` files
+
+You can edit `venue.rl` with the Relate CLI, but keep these invariants:
+
+- every `Correction` has exactly one `DOCUMENTED_BY` edge to a `Passage`, and
+  that passage has an `IN_REVISION` edge to a `Revision`;
+- every `Booking` has at most one `HAS_CURRENT_DECISION` edge. Move an old
+  decision to `HAD_DECISION` instead of adding a second current one.
+
+The demo checks these before it traces (`relate_store.check_store`) and stops
+with a clear error naming each breach. `trace_correction` also raises
+`InconsistentStore` if it meets a breach on a path it reads. The JSON loaders
+(`write_graph`) check every reference and invariant before writing, and
+`check_store` runs again after writing.
 
 ## Why Relate
 
@@ -163,8 +199,11 @@ async def trace_correction(store: ImpactStore, correction_id: str) -> ImpactRepo
   matches returns `reviews=()`.
 - A matched reliance whose claim has no cited passage is kept, with
   `passages=()`.
-- Storage errors raise; they are never turned into an empty result. A booking
-  with two current decisions raises `InconsistentStore`.
+- Storage errors raise; they are never turned into an empty result. If the
+  rows the core reads show one booking with two different current decisions,
+  it raises `InconsistentStore`. The core only sees bookings that relied on a
+  withdrawn claim. `check_store` catches the same breach for every booking in an
+  `.rl` file.
 - Writes are not part of the port. Loaders (`write_graph`) live in the adapters.
 - Importing `amendtrail` loads neither database, and a test checks this.
 
@@ -206,6 +245,7 @@ languages run every case through both adapters and compare bytes:
 | `missing_citation` | reason kept with `passages: []` |
 | `two_claims_dedupe` | two withdrawn claims, duplicate rows, out-of-order inserts |
 | `old_vs_current` | only the current decision counts |
+| `two_passages_order` | one claim, two passages from different revisions: sorted by passage id |
 
 ## Tests
 
@@ -235,7 +275,10 @@ after snapshot: exit 0 {"data":[{"ok":1}],"planCache":"miss", ...
 closes, the same write succeeds.)
 
 So an open snapshot blocks a competing writer outright. Readers never see a
-write land mid-snapshot, and a writer has to retry after the snapshot ends.
+write land mid-snapshot, and a writer has to retry after the snapshot ends. The
+TypeScript suite checks the same thing through its child reader process. For
+SQLite, both suites check the other guarantee: a reader keeps its view while a
+concurrent WAL commit lands, and the next snapshot sees the new row.
 
 ## Layout
 

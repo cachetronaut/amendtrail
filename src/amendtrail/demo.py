@@ -14,7 +14,7 @@ from pathlib import Path
 
 from amendtrail.core import ImpactReport, Passage, trace_correction
 from amendtrail.fixture import FIXTURES, load_graph
-from amendtrail.relate_store import RelateImpactStore, write_graph
+from amendtrail.relate_store import RelateImpactStore, check_store, write_graph
 
 DEFAULT_STORE = FIXTURES / "venue.rl"
 
@@ -84,6 +84,7 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     if args.rebuild:
         rebuild(args.store)
+    check_store(args.store)
     report = asyncio.run(trace_correction(RelateImpactStore(args.store), args.correction))
     print(render(report, args.store))
 

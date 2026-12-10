@@ -17,6 +17,7 @@ test("every case is listed", () => {
     "no_matches",
     "old_vs_current",
     "two_claims_dedupe",
+    "two_passages_order",
     "unknown_correction",
     "venue_east_withdrawn",
   ]);

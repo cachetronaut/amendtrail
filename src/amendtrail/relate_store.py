@@ -32,7 +32,7 @@ from amendtrail.core import (
     Reliance,
     Revision,
 )
-from amendtrail.fixture import Graph, validate_graph
+from amendtrail.fixture import Graph, InvalidGraph, validate_graph
 
 _PASSAGE = (
     "p.id AS p_id, p.first_line AS p_first, p.last_line AS p_last, p.quote AS p_quote, "
@@ -200,6 +200,42 @@ def write_graph(graph: Graph, path: str | Path) -> None:
         conn.commit()
     finally:
         conn.close()
+    check_store(path)
+
+
+# Invariants a hand-edited .rl file must keep. trace_correction also fails loudly
+# (InconsistentStore) when it meets a violation, but only on the paths it reads.
+STORE_INVARIANTS = (
+    (
+        "correction without exactly one DOCUMENTED_BY notice passage in a revision",
+        "MATCH (c:Correction) "
+        "OPTIONAL MATCH (c)-[:DOCUMENTED_BY]->(p:Passage)-[:IN_REVISION]->(:Revision) "
+        "WITH c, count(p) AS n WHERE n <> 1 RETURN c.id AS id ORDER BY id",
+    ),
+    (
+        "booking with more than one current decision",
+        "MATCH (b:Booking)-[:HAS_CURRENT_DECISION]->(d:Decision) "
+        "WITH b, count(d) AS n WHERE n > 1 RETURN b.id AS id ORDER BY id",
+    ),
+)
+
+
+def check_store(path: str | Path) -> None:
+    """Check STORE_INVARIANTS on an existing .rl file; raise InvalidGraph naming each breach."""
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Relate store not found: {path}")
+    conn = relate.connect(str(path), read_only=True)
+    try:
+        problems = [
+            f"{rule}: {row['id']}"
+            for rule, query in STORE_INVARIANTS
+            for row in conn.execute(query)
+        ]
+    finally:
+        conn.close()
+    if problems:
+        raise InvalidGraph(f"{path.name} breaks store invariants:\n  " + "\n  ".join(problems))
 
 
 def dump_graph(path: str | Path) -> list[str]:

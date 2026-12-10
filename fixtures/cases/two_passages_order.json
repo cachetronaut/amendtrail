@@ -1,0 +1,21 @@
+{
+  "description": "One withdrawn claim cited by two distinct passages (inserted in reverse id order, from two revisions): passages come back sorted by passage id.",
+  "graph": {
+    "revisions": [{"id": "guide-v1", "document_id": "speaker-guide", "source_ref": "guide-v1.txt"},
+                  {"id": "guide-v2", "document_id": "speaker-guide", "source_ref": "guide-v2.txt"},
+                  {"id": "guide-v3", "document_id": "speaker-guide", "source_ref": "guide-v3.txt"}],
+    "passages": [{"id": "P-g2-L5", "revision": "guide-v2", "first_line": 5, "last_line": 5, "quote": "Stage B keeps its portable ramp."},
+                 {"id": "P-g1-L12", "revision": "guide-v1", "first_line": 12, "last_line": 13, "quote": "Stage B is reached by a portable ramp\nkept beside the lectern."},
+                 {"id": "P-g3-L5", "revision": "guide-v3", "first_line": 5, "last_line": 5, "quote": "The Stage B ramp has been returned to the hire company."}],
+    "claims": [{"id": "K-ramp", "statement": "Stage B has a portable ramp."}],
+    "corrections": [{"id": "C-ramp", "summary": "Stage B ramp no longer available.", "notice": "P-g3-L5"}],
+    "decisions": [{"id": "D-panel", "booking": "B-panel", "outcome": "Wheelchair-using panellist presents from Stage B."}],
+    "bookings": [{"id": "B-panel", "title": "Closing panel", "current_decision": "D-panel"}],
+    "withdrawals": [{"correction": "C-ramp", "claim": "K-ramp"}],
+    "reliances": [{"decision": "D-panel", "claim": "K-ramp"}],
+    "citations": [{"claim": "K-ramp", "passage": "P-g2-L5"},
+                  {"claim": "K-ramp", "passage": "P-g1-L12"}]
+  },
+  "correction_id": "C-ramp",
+  "expect": "report"
+}

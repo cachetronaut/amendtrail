@@ -1,0 +1,61 @@
+{
+  "correction": {
+    "id": "C-ramp",
+    "summary": "Stage B ramp no longer available.",
+    "notice": {
+      "id": "P-g3-L5",
+      "revision": {
+        "id": "guide-v3",
+        "document_id": "speaker-guide",
+        "source_ref": "guide-v3.txt"
+      },
+      "first_line": 5,
+      "last_line": 5,
+      "quote": "The Stage B ramp has been returned to the hire company."
+    }
+  },
+  "reviews": [
+    {
+      "booking": {
+        "id": "B-panel",
+        "title": "Closing panel"
+      },
+      "decision": {
+        "id": "D-panel",
+        "outcome": "Wheelchair-using panellist presents from Stage B."
+      },
+      "reasons": [
+        {
+          "claim": {
+            "id": "K-ramp",
+            "statement": "Stage B has a portable ramp."
+          },
+          "passages": [
+            {
+              "id": "P-g1-L12",
+              "revision": {
+                "id": "guide-v1",
+                "document_id": "speaker-guide",
+                "source_ref": "guide-v1.txt"
+              },
+              "first_line": 12,
+              "last_line": 13,
+              "quote": "Stage B is reached by a portable ramp\nkept beside the lectern."
+            },
+            {
+              "id": "P-g2-L5",
+              "revision": {
+                "id": "guide-v2",
+                "document_id": "speaker-guide",
+                "source_ref": "guide-v2.txt"
+              },
+              "first_line": 5,
+              "last_line": 5,
+              "quote": "Stage B keeps its portable ramp."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
