@@ -159,25 +159,77 @@ with a clear error naming each breach. `trace_correction` also raises
 (`write_graph`) check every reference and invariant before writing, and
 `check_store` runs again after writing.
 
-## Why Relate
+## How it uses Relate
+
+**Mode: single file.** The graph is one `.rl` file, `fixtures/venue.rl`, which
+holds Relate's WAL, snapshot and catalog. It is not in-memory and not a
+directory store.
+
+**Why single file.**
+
+- The store ships in the repo as one file. A judge can open the same graph
+  the demo reads with the Relate CLI and check the answer, with no import step.
+- The library is embedded: `relate-db` runs in-process from Python, with no
+  server to run.
+- A single-file store opens only while no writer holds it. A read snapshot
+  holds one read-only connection, so a competing writer is refused
+  (`storage locked`, exit 5) until the snapshot closes. The four reads can
+  never see a half-applied change (see [Tests](#tests) for the observed output).
+
+**What the graph models.** An event coordinator's bookings and the sources they
+relied on, as native nodes and relationships (see [Graph model](#graph-model)):
+
+- `Booking`, `Decision`, `Claim`, `Passage`, `Revision` and `Correction` nodes;
+- `HAS_CURRENT_DECISION` / `HAD_DECISION` for which decision is in force;
+- `RELIED_ON` for the claim a decision depends on;
+- `CITES` → `IN_REVISION` for where the claim was quoted (file revision and line numbers);
+- `WITHDRAWS` and `DOCUMENTED_BY` for what a correction retracts and where it says so.
 
 The question *is* a path: decision → claim ← correction, then claim → passage → revision.
-A graph store keeps each of those links explicit, with a name, so "relied on"
-and "withdraws" are things you can query and inspect rather than infer.
+A graph keeps each link explicit, with a name, so "relied on" and "withdraws"
+are things you can query rather than infer.
 
-Relate fits this tool well:
+**Relate capabilities used** (all in the code):
 
-- **One file.** The whole impact graph is `fixtures/venue.rl`. It ships with the
-  repo, so you can open it with the CLI and check the answer yourself.
-- **Embedded.** `relate-db` runs in-process from Python, with no server to run.
-- **Cypher.** The adapter's four reads are plain Cypher, and so are the two
-  inspection queries in `queries/`.
-- **Consistent reads.** A read snapshot holds one read-only connection. While it
-  is open, Relate refuses a competing writer (see below), so the four reads
-  cannot see a half-applied change.
+- **Embedded single-file store, read-only:** Python opens it with
+  `relate.connect(path, read_only=True)`; TypeScript uses
+  `Database.open(path, { readOnly: true })`.
+- **Cypher reads:** `MATCH`, `OPTIONAL MATCH`, `WHERE … IN $ids`, aggregation
+  with `count(DISTINCT …)`, and parameters.
+- **Cypher writes:** `UNWIND $rows … CREATE` in one explicit transaction
+  (Python `autocommit = False` and `commit()`; TypeScript `begin()` and `commit()`).
+- **The Relate CLI:** `relate query --read-only` over the two files in `queries/`,
+  and the concurrency test as the competing writer.
 
 The core library never imports Relate. Relate sits behind a small port, so the
 same rule runs unchanged against SQLite, which the tests use to cross-check it.
+
+## Where the data lives
+
+- **Persistent store:** `fixtures/venue.rl` (Relate single-file graph, committed
+  to the repo). The demo reads it as shipped.
+- **Source of that store:** `fixtures/venue.json`, plus the notice texts in
+  `fixtures/notices/`. `python -m amendtrail.demo --rebuild` regenerates
+  `venue.rl` from them, and a test checks that the shipped file holds the same
+  graph as a fresh rebuild.
+- **Test stores:** created in temporary directories and never written to the repo.
+
+## Tools used
+
+- **Relate CLI 1.2.0:** inspection queries and the concurrency test. Installed
+  from the signed v1.2.0 GitHub release.
+- **`relate-db` 1.2.0 (Python):** the embedded single-file store used by the demo
+  and the Python Relate adapter.
+- **`@relate/relate` 1.2.0 (TypeScript/Node):** the official binding, used by the
+  TypeScript Relate adapter.
+- **SQLite:** the comparison adapter (Python `sqlite3`, Node `node:sqlite`). It
+  runs the same cases and must produce byte-identical reports.
+- **Dev tooling:** uv, pytest, ruff and ty for Python; TypeScript (`tsc`) and
+  `node:test`.
+- **AI tools:** built with AI coding agents (Claude and Codex), which wrote and
+  reviewed the code.
+- **No LLM at runtime:** amendtrail makes no model or network calls and needs no
+  API key.
 
 ## Port design
 
