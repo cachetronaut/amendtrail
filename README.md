@@ -46,9 +46,8 @@ East and west are separate claims, even though they come from one notice.
 Requirements: Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv sync --extra relate
-uv run python -m amendtrail.demo            # reads fixtures/venue.rl as shipped
-uv run python -m amendtrail.demo --rebuild  # regenerate venue.rl from fixtures/venue.json first
+uv run --extra relate python -m amendtrail.demo            # reads fixtures/venue.rl as shipped
+uv run --extra relate python -m amendtrail.demo --rebuild  # regenerate venue.rl from venue.json first
 ```
 
 Real output:
@@ -211,13 +210,15 @@ languages run every case through both adapters and compare bytes:
 ## Tests
 
 ```bash
-uv run pytest                    # Python: core, both adapters, shared cases, demo, concurrency
-cd ts && npm ci && npm test      # TypeScript: core, both adapters, shared cases
-cd ts && npm run typecheck       # tsc --noEmit
+uv run --extra relate pytest                          # Python: core, both adapters, shared cases, demo, concurrency
+(cd ts && npm ci && npm test && npm run typecheck)    # TypeScript: same cases, then tsc --noEmit
 ```
 
 `ts/.npmrc` sets `ignore-scripts=true`. The Relate binding ships prebuilt
 native libraries and needs no install scripts.
+
+`relate-db` is the optional `relate` extra, so pass `--extra relate`; without it
+the Relate tests cannot import `relate`.
 
 The concurrency test opens a Relate read snapshot on a copy of `venue.rl` and
 tries a write from a second process (the real `relate` CLI). The test is
