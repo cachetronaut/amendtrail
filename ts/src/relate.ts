@@ -28,7 +28,8 @@ const PASSAGE =
 
 export const CORRECTION = `
 MATCH (c:Correction {id: $id})
-OPTIONAL MATCH (c)-[:DOCUMENTED_BY]->(p:Passage)-[:IN_REVISION]->(r:Revision)
+OPTIONAL MATCH (c)-[:DOCUMENTED_BY]->(p:Passage)
+OPTIONAL MATCH (p)-[:IN_REVISION]->(r:Revision)
 RETURN c.id AS id, c.summary AS summary, ${PASSAGE}`;
 
 export const WITHDRAWN = `
@@ -142,7 +143,7 @@ class RelateReader implements ImpactReader {
       throw new InconsistentStore(`correction ${JSON.stringify(correctionId)} matched ${rows.length} notices`);
     }
     const row = rows[0]!;
-    if (row.p_id == null) {
+    if (row.p_id == null || row.r_id == null) {
       throw new InconsistentStore(
         `correction ${JSON.stringify(correctionId)} has no DOCUMENTED_BY passage in a revision`,
       );

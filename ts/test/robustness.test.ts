@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 
-import { traceCorrection } from "../src/core.ts";
+import { InconsistentStore, traceCorrection } from "../src/core.ts";
 import { FIXTURES, type Graph, InvalidGraph, loadGraph, validateGraph } from "../src/fixture.ts";
 import { RelateImpactStore } from "../src/relate.ts";
 import { SqliteImpactStore, writeGraph as writeSqlite } from "../src/sqlite.ts";
@@ -61,6 +61,30 @@ test(
 
     const after = write();
     assert.equal(after.status, 0, after.stdout + after.stderr);
+  },
+);
+
+test(
+  "Relate: a second notice outside any revision is an inconsistent store",
+  { skip: relateCli === "" ? "relate CLI not on PATH" : false },
+  async () => {
+    const path = join(tempDir(), "edited.rl");
+    copyFileSync(`${FIXTURES}venue.rl`, path);
+    const edit = spawnSync(
+      relateCli,
+      [
+        "-d",
+        path,
+        "MATCH (c:Correction {id: 'C1'}) CREATE (c)-[:DOCUMENTED_BY]->" +
+          "(:Passage {id: 'P-orphan', first_line: 1, last_line: 1, quote: 'stray'})",
+      ],
+      { encoding: "utf8" },
+    );
+    assert.equal(edit.status, 0, edit.stdout + edit.stderr);
+    await assert.rejects(
+      traceCorrection(new RelateImpactStore(path), "C1"),
+      (e: Error) => e instanceof InconsistentStore && /matched 2 notices/.test(e.message),
+    );
   },
 );
 

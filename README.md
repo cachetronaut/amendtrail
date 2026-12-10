@@ -56,7 +56,8 @@ East and west are separate claims, even though they come from one notice.
 
 ## Run the demo
 
-Requirements: Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+Requirements: Python 3.12+ and [uv](https://docs.astral.sh/uv/). The TypeScript port
+needs Node.js 24+ (it uses the built-in `node:sqlite` and runs `.ts` files directly).
 
 ```bash
 uv run --extra relate python -m amendtrail.demo            # reads fixtures/venue.rl as shipped
@@ -147,8 +148,8 @@ the library takes is a Cypher path you can run yourself.
 
 You can edit `venue.rl` with the Relate CLI, but keep these invariants:
 
-- every `Correction` has exactly one `DOCUMENTED_BY` edge to a `Passage`, and
-  that passage has an `IN_REVISION` edge to a `Revision`;
+- every `Correction` has exactly one `DOCUMENTED_BY` edge, to a `Passage` that
+  has exactly one `IN_REVISION` edge to a `Revision`;
 - every `Booking` has at most one `HAS_CURRENT_DECISION` edge. Move an old
   decision to `HAD_DECISION` instead of adding a second current one.
 
@@ -248,6 +249,8 @@ languages run every case through both adapters and compare bytes:
 | `two_passages_order` | one claim, two passages from different revisions: sorted by passage id |
 
 ## Tests
+
+Python 3.12+ with uv; TypeScript needs Node.js 24+.
 
 ```bash
 uv run --extra relate pytest                          # Python: core, both adapters, shared cases, demo, concurrency

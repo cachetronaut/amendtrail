@@ -41,7 +41,8 @@ _PASSAGE = (
 
 CORRECTION = f"""
 MATCH (c:Correction {{id: $id}})
-OPTIONAL MATCH (c)-[:DOCUMENTED_BY]->(p:Passage)-[:IN_REVISION]->(r:Revision)
+OPTIONAL MATCH (c)-[:DOCUMENTED_BY]->(p:Passage)
+OPTIONAL MATCH (p)-[:IN_REVISION]->(r:Revision)
 RETURN c.id AS id, c.summary AS summary, {_PASSAGE}
 """
 
@@ -88,7 +89,7 @@ class _Reader:
         if len(rows) > 1:
             raise InconsistentStore(f"correction {correction_id!r} matched {len(rows)} notices")
         row = rows[0]
-        if row["p_id"] is None:
+        if row["p_id"] is None or row["r_id"] is None:
             raise InconsistentStore(
                 f"correction {correction_id!r} has no DOCUMENTED_BY passage in a revision"
             )
@@ -207,10 +208,12 @@ def write_graph(graph: Graph, path: str | Path) -> None:
 # (InconsistentStore) when it meets a violation, but only on the paths it reads.
 STORE_INVARIANTS = (
     (
-        "correction without exactly one DOCUMENTED_BY notice passage in a revision",
+        "correction without exactly one DOCUMENTED_BY edge to a passage in exactly one revision",
         "MATCH (c:Correction) "
-        "OPTIONAL MATCH (c)-[:DOCUMENTED_BY]->(p:Passage)-[:IN_REVISION]->(:Revision) "
-        "WITH c, count(p) AS n WHERE n <> 1 RETURN c.id AS id ORDER BY id",
+        "OPTIONAL MATCH (c)-[d:DOCUMENTED_BY]->(p:Passage) "
+        "OPTIONAL MATCH (p)-[i:IN_REVISION]->(:Revision) "
+        "WITH c, count(DISTINCT d) AS notices, count(DISTINCT i) AS revisions "
+        "WHERE notices <> 1 OR revisions <> 1 RETURN c.id AS id ORDER BY id",
     ),
     (
         "booking with more than one current decision",

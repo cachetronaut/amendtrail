@@ -103,6 +103,19 @@ def test_hand_edited_rl_without_notice_is_rejected(tmp_path):
         asyncio.run(trace_correction(RelateImpactStore(path), "C1"))
 
 
+def test_hand_edited_rl_with_a_second_notice_outside_any_revision_is_rejected(tmp_path):
+    path = _hand_edit(
+        tmp_path,
+        "MATCH (c:Correction {id: 'C1'}) "
+        "CREATE (c)-[:DOCUMENTED_BY]->(:Passage {id: 'P-orphan', first_line: 1, "
+        "last_line: 1, quote: 'stray'})",
+    )
+    with pytest.raises(InvalidGraph, match="correction without exactly one DOCUMENTED_BY.*: C1"):
+        check_store(path)
+    with pytest.raises(InconsistentStore, match="matched 2 notices"):
+        asyncio.run(trace_correction(RelateImpactStore(path), "C1"))
+
+
 def test_hand_edited_rl_with_two_current_decisions_is_rejected(tmp_path):
     path = _hand_edit(
         tmp_path,
